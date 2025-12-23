@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Management System</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    transition: 0.3s;
+}
+
+/* Dark Mode */
+body.dark {
+    background: #121212;
+    color: #fff;
+}
+
+.container {
+    background: #fff;
+    max-width: 1000px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    transition: 0.3s;
+}
+
+body.dark .container {
+    background: #1f1f1f;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h2 {
+    margin: 0;
+}
+
+/* Toggle */
+.toggle {
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #333;
+    color: white;
+    border: none;
+}
+
+/* Dashboard */
+.dashboard {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.card {
+    flex: 1;
+    padding: 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 10px;
+}
+
+/* Form */
+form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.edit { background: #28a745; }
+.delete { background: #dc3545; }
+
+/* Search */
+.search {
+    margin: 20px 0;
+}
+
+.search input {
+    width: 100%;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #667eea;
+    color: white;
+    padding: 12px;
+}
+
+td {
+    padding: 12px;
+    text-align: center;
+}
+
+tr:hover {
+    background: #f1f1f1;
+}
+
+body.dark tr:hover {
+    background: #333;
+}
+
+/* Alert */
+.alert {
+    display: none;
+    text-align: center;
+    background: #d4edda;
+    color: #155724;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+/* ===================== */
+/* RESPONSIVE DESIGN */
+/* ===================== */
+
+@media (max-width: 992px) {
+    .container {
+        padding: 20px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    form {
+        flex-direction: column;
+    }
+
+    input, button {
+        width: 100%;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    th, td {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    h2 {
+        font-size: 20px;
+    }
+
+    .card h1 {
+        font-size: 28px;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    input {
+        font-size: 14px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<audio id="clickSound">
+    <source src="https://www.soundjay.com/buttons/sounds/button-16.mp3">
+</audio>
+
+<div class="container">
+    <div class="header">
+        <h2>🎓 Student Management System</h2>
+        <button class="toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <h3>Total Students</h3>
+            <h1 id="totalStudents">0</h1>
+        </div>
+    </div>
+
+    <div class="alert" id="alertMsg"></div>
+
+    <form id="studentForm">
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="roll" placeholder="Roll Number">
+        <input type="text" id="dept" placeholder="Department">
+        <button type="submit">Add Student</button>
+    </form>
+
+    <div class="search">
+        <input type="text" id="search" placeholder="🔍 Search student..." onkeyup="searchStudent()">
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Department</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<script>
+let selectedRow = null;
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+const form = document.getElementById("studentForm");
+const table = document.getElementById("studentTable");
+const alertBox = document.getElementById("alertMsg");
+const sound = document.getElementById("clickSound");
+
+function playSound() {
+    sound.currentTime = 0;
+    sound.play();
+}
+
+function showAlert(msg) {
+    alertBox.innerText = msg;
+    alertBox.style.display = "block";
+    setTimeout(() => alertBox.style.display = "none", 2000);
+}
+
+function updateDashboard() {
+    document.getElementById("totalStudents").innerText = students.length;
+}
+
+function saveData() {
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function renderTable() {
+    table.innerHTML = "";
+    students.forEach((s, i) => {
+        table.innerHTML += `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.roll}</td>
+                <td>${s.dept}</td>
+                <td>
+                    <button class="edit" onclick="editStudent(${i})">Edit</button>
+                    <button class="delete" onclick="deleteStudent(${i})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+    updateDashboard();
+}
+
+form.addEventListener("submit", e => {
+    e.preventDefault();
+    playSound();
+
+    const name = nameInput.value.trim();
+    const roll = rollInput.value.trim();
+    const dept = deptInput.value.trim();
+
+    if (!name || !roll || !dept) return alert("Fill all fields");
+
+    if (selectedRow === null) {
+        students.push({ name, roll, dept });
+        showAlert("Student Added");
+    } else {
+        students[selectedRow] = { name, roll, dept };
+        selectedRow = null;
+        showAlert("Student Updated");
+    }
+
+    saveData();
+    renderTable();
+    form.reset();
+});
+
+function editStudent(index) {
+    playSound();
+    selectedRow = index;
+    nameInput.value = students[index].name;
+    rollInput.value = students[index].roll;
+    deptInput.value = students[index].dept;
+}
+
+function deleteStudent(index) {
+    playSound();
+    if (confirm("Delete this record?")) {
+        students.splice(index, 1);
+        saveData();
+        renderTable();
+        showAlert("Student Deleted");
+    }
+}
+
+function searchStudent() {
+    const value = document.getElementById("search").value.toLowerCase();
+    const rows = table.getElementsByTagName("tr");
+
+    for (let r of rows) {
+        r.style.display = r.innerText.toLowerCase().includes(value) ? "" : "none";
+    }
+}
+
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+const nameInput = document.getElementById("name");
+const rollInput = document.getElementById("roll");
+const deptInput = document.getElementById("dept");
+
+renderTable();
+</script>
+
+</body>
+</html>
