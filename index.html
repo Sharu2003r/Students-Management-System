@@ -16,12 +16,36 @@ body {
     transition: 0.3s;
 }
 
-/* Dark Mode */
+/* ================= DARK MODE ================= */
 body.dark {
     background: #121212;
     color: #fff;
 }
 
+body.dark input {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+body.dark .container {
+    background: #1f1f1f;
+}
+
+body.dark tr:hover {
+    background: #333;
+}
+
+body.dark .alert {
+    background: #2e7d32;
+    color: #e8f5e9;
+}
+
+body.dark .card {
+    background: linear-gradient(135deg, #444, #222);
+}
+
+/* ================= CONTAINER ================= */
 .container {
     background: #fff;
     max-width: 1000px;
@@ -29,25 +53,25 @@ body.dark {
     padding: 25px;
     border-radius: 15px;
     box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-    transition: 0.3s;
 }
 
-body.dark .container {
-    background: #1f1f1f;
-}
-
-/* Header */
+/* ================= HEADER ================= */
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-h2 {
-    margin: 0;
+.menu {
+    position: relative;
 }
 
-/* Toggle */
+.hamburger {
+    display: none;
+    font-size: 26px;
+    cursor: pointer;
+}
+
 .toggle {
     cursor: pointer;
     padding: 8px 14px;
@@ -57,7 +81,7 @@ h2 {
     border: none;
 }
 
-/* Dashboard */
+/* ================= DASHBOARD ================= */
 .dashboard {
     display: flex;
     gap: 15px;
@@ -73,7 +97,7 @@ h2 {
     border-radius: 10px;
 }
 
-/* Form */
+/* ================= FORM ================= */
 form {
     display: flex;
     gap: 10px;
@@ -97,23 +121,16 @@ button {
     transition: 0.3s;
 }
 
-button:hover {
-    transform: scale(1.05);
-}
+button:hover { transform: scale(1.05); }
 
 .edit { background: #28a745; }
 .delete { background: #dc3545; }
 
-/* Search */
-.search {
-    margin: 20px 0;
-}
+/* ================= SEARCH ================= */
+.search { margin: 20px 0; }
+.search input { width: 100%; }
 
-.search input {
-    width: 100%;
-}
-
-/* Table */
+/* ================= TABLE ================= */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -130,15 +147,9 @@ td {
     text-align: center;
 }
 
-tr:hover {
-    background: #f1f1f1;
-}
+tr:hover { background: #f1f1f1; }
 
-body.dark tr:hover {
-    background: #333;
-}
-
-/* Alert */
+/* ================= ALERT ================= */
 .alert {
     display: none;
     text-align: center;
@@ -149,30 +160,18 @@ body.dark tr:hover {
     border-radius: 8px;
 }
 
-/* ===================== */
-/* RESPONSIVE DESIGN */
-/* ===================== */
-
-@media (max-width: 992px) {
-    .container {
-        padding: 20px;
-    }
-
-    .dashboard {
-        flex-direction: column;
-    }
-}
-
+/* ================= RESPONSIVE ================= */
 @media (max-width: 768px) {
 
-    body {
-        padding: 10px;
-    }
+    body { padding: 10px; }
 
     .header {
         flex-direction: column;
         gap: 10px;
-        text-align: center;
+    }
+
+    .dashboard {
+        flex-direction: column;
     }
 
     form {
@@ -183,42 +182,49 @@ body.dark tr:hover {
         width: 100%;
     }
 
-    .dashboard {
-        flex-direction: column;
-    }
+    /* Hamburger */
+    .hamburger { display: block; }
+    .toggle { display: none; }
 
-    table {
+    .menu.active .toggle {
         display: block;
-        overflow-x: auto;
-        white-space: nowrap;
+        margin-top: 10px;
     }
 
-    th, td {
+    /* Card-style table */
+    table, thead, tbody, th, td, tr {
+        display: block;
+    }
+
+    thead { display: none; }
+
+    tr {
+        background: #fff;
+        margin-bottom: 15px;
+        border-radius: 10px;
         padding: 10px;
-        font-size: 14px;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
     }
+
+    body.dark tr {
+        background: #2a2a2a;
+    }
+
+    td {
+        text-align: left;
+    }
+
+    td::before {
+        font-weight: bold;
+        display: block;
+        color: #667eea;
+    }
+
+    td:nth-child(1)::before { content: "Name"; }
+    td:nth-child(2)::before { content: "Roll No"; }
+    td:nth-child(3)::before { content: "Department"; }
+    td:nth-child(4)::before { content: "Actions"; }
 }
-
-@media (max-width: 480px) {
-
-    h2 {
-        font-size: 20px;
-    }
-
-    .card h1 {
-        font-size: 28px;
-    }
-
-    button {
-        font-size: 14px;
-        padding: 10px;
-    }
-
-    input {
-        font-size: 14px;
-    }
-}
-
 </style>
 </head>
 
@@ -229,9 +235,14 @@ body.dark tr:hover {
 </audio>
 
 <div class="container">
+
     <div class="header">
         <h2>🎓 Student Management System</h2>
-        <button class="toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+
+        <div class="menu">
+            <span class="hamburger" onclick="toggleMenu()">☰</span>
+            <button class="toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+        </div>
     </div>
 
     <div class="dashboard">
@@ -268,13 +279,17 @@ body.dark tr:hover {
 </div>
 
 <script>
-let selectedRow = null;
 let students = JSON.parse(localStorage.getItem("students")) || [];
+let selectedRow = null;
 
 const form = document.getElementById("studentForm");
 const table = document.getElementById("studentTable");
 const alertBox = document.getElementById("alertMsg");
 const sound = document.getElementById("clickSound");
+
+const nameInput = document.getElementById("name");
+const rollInput = document.getElementById("roll");
+const deptInput = document.getElementById("dept");
 
 function playSound() {
     sound.currentTime = 0;
@@ -287,12 +302,12 @@ function showAlert(msg) {
     setTimeout(() => alertBox.style.display = "none", 2000);
 }
 
-function updateDashboard() {
-    document.getElementById("totalStudents").innerText = students.length;
-}
-
 function saveData() {
     localStorage.setItem("students", JSON.stringify(students));
+}
+
+function updateDashboard() {
+    document.getElementById("totalStudents").innerText = students.length;
 }
 
 function renderTable() {
@@ -337,18 +352,18 @@ form.addEventListener("submit", e => {
     form.reset();
 });
 
-function editStudent(index) {
+function editStudent(i) {
     playSound();
-    selectedRow = index;
-    nameInput.value = students[index].name;
-    rollInput.value = students[index].roll;
-    deptInput.value = students[index].dept;
+    selectedRow = i;
+    nameInput.value = students[i].name;
+    rollInput.value = students[i].roll;
+    deptInput.value = students[i].dept;
 }
 
-function deleteStudent(index) {
+function deleteStudent(i) {
     playSound();
     if (confirm("Delete this record?")) {
-        students.splice(index, 1);
+        students.splice(i, 1);
         saveData();
         renderTable();
         showAlert("Student Deleted");
@@ -357,20 +372,18 @@ function deleteStudent(index) {
 
 function searchStudent() {
     const value = document.getElementById("search").value.toLowerCase();
-    const rows = table.getElementsByTagName("tr");
-
-    for (let r of rows) {
+    [...table.getElementsByTagName("tr")].forEach(r => {
         r.style.display = r.innerText.toLowerCase().includes(value) ? "" : "none";
-    }
+    });
 }
 
 function toggleDark() {
     document.body.classList.toggle("dark");
 }
 
-const nameInput = document.getElementById("name");
-const rollInput = document.getElementById("roll");
-const deptInput = document.getElementById("dept");
+function toggleMenu() {
+    document.querySelector(".menu").classList.toggle("active");
+}
 
 renderTable();
 </script>
